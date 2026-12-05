@@ -1,3 +1,4 @@
+import { personalGraphicRoundDate } from '@/lib/personalVotingGraphic';
 import Header from '@/components/Header';
 import JuryVotingForm from '@/components/JuryVotingForm';
 import SpotifySidebar from '@/components/SpotifySidebar';
@@ -49,6 +50,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
           initialItems={data.items}
           initialZonkSongId={data.zonkSongId}
           jurorName={data.juror.display_name}
+          roundDate={personalGraphicRoundDate(data.round)}
           canEdit={canEdit}
         />
       </section>

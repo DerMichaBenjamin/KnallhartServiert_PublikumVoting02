@@ -1,3 +1,4 @@
+import { personalGraphicRoundDate } from '@/lib/personalVotingGraphic';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import SpotifySidebar from '@/components/SpotifySidebar';
@@ -53,7 +54,7 @@ export default async function VotingRoundView({ round, variant = 'public' }: Vot
         </div>
 
         {isLive ? (
-          <PublicVotingForm roundId={round.id} roundTitle={round.title} placesCount={round.places_count} songs={publicSongs} votingChannel={isDj ? 'dj' : 'audience'} />
+          <PublicVotingForm roundId={round.id} roundTitle={round.title} roundDate={personalGraphicRoundDate(round)} placesCount={round.places_count} songs={publicSongs} votingChannel={isDj ? 'dj' : 'audience'} />
         ) : shouldShowResults ? (
           <section className="card">
             <h2>{resultLabel}</h2>
