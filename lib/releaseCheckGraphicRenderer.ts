@@ -11,17 +11,6 @@ function rounded(c: CanvasRenderingContext2D,x:number,y:number,w:number,h:number
 function gradient(c:CanvasRenderingContext2D,y:number,h:number,colors:string[]) {
  const g=c.createLinearGradient(0,y,0,y+h); colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v)); return g;
 }
-function transparentLogo(image:HTMLImageElement):HTMLCanvasElement {
- const out=document.createElement('canvas');out.width=image.naturalWidth;out.height=image.naturalHeight;
- const ctx=out.getContext('2d');if(!ctx)throw new Error('Logo konnte nicht verarbeitet werden.');
- ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,out.width,out.height),p=data.data,w=out.width,h=out.height;
- // Remove only near-white background connected to the outside, preserving white lettering.
- const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
- function add(i:number){if(seen[i])return;seen[i]=1;const j=i*4;if(p[j+3]===0||Math.min(p[j],p[j+1],p[j+2])>=235){queue[tail++]=i;}}
- for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
- while(head<tail){const i=queue[head++];p[i*4+3]=0;const x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w);}
- ctx.putImageData(data,0,0);return out;
-}
 function text(c:CanvasRenderingContext2D,s:string,x:number,y:number,w:number,size:number,color:string,weight=800,italic=false,align:CanvasTextAlign='center',family='Arial, sans-serif') {
  c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;
  do { c.font=(italic?'italic ':'')+weight+' '+size+'px '+family; if(c.measureText(s).width<=w)break; size--; } while(size>8);
@@ -31,9 +20,8 @@ function crown(c:CanvasRenderingContext2D,x:number,y:number,s:number) {
  c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#17120b';c.beginPath();c.moveTo(-20,-8);c.lineTo(-11,3);c.lineTo(0,-14);c.lineTo(11,3);c.lineTo(20,-8);c.lineTo(15,13);c.lineTo(-15,13);c.closePath();c.fill();c.fillRect(-15,16,30,4);c.restore();
 }
 export async function renderReleaseCheckGraphic(canvas:HTMLCanvasElement, options:{kind:GraphicKind;count:5|12;rows:GraphicRow[];date:string;name?:string;background?:HTMLImageElement}) {
- const [bg,logoImage]=await Promise.all([options.background?Promise.resolve(options.background):loadGraphicImage(GRAPHIC_BACKGROUND),loadGraphicImage('/khs-logo.png')]);
+ const [bg,logo]=await Promise.all([options.background?Promise.resolve(options.background):loadGraphicImage(GRAPHIC_BACKGROUND),loadGraphicImage('/khs-logo.png')]);
  if(document.fonts)await document.fonts.ready;
- const logo=transparentLogo(logoImage);
  canvas.width=1080;canvas.height=1920;
  const c=canvas.getContext('2d');if(!c)throw new Error('Canvas nicht verfügbar.');
  const scale=Math.max(1080/bg.width,1920/bg.height);
