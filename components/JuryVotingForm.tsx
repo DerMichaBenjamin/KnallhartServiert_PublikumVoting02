@@ -46,15 +46,15 @@ export default function JuryVotingForm({
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [savedRanking, setSavedRanking] = useState<(Song | null)[]>(() => buildInitialRanking(songs, initialItems));
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<5 | 12 | null>(null);
   const [exportError, setExportError] = useState('');
   const canDownload = savedRanking.every(Boolean) && savedRanking.length === JURY_PLACES_COUNT;
   async function exportGraphic(count: 5 | 12) {
     if (!canDownload || exporting) return;
-    setExporting(true); setExportError('');
+    setExporting(count); setExportError('');
     try { await downloadPersonalGraphic(savedRanking.filter((song): song is Song => song !== null), jurorName, roundDate, count, 'jury'); }
     catch (error) { setExportError(error instanceof Error ? error.message : 'PNG-Export fehlgeschlagen.'); }
-    finally { setExporting(false); }
+    finally { setExporting(null); }
   }
 
   useEffect(() => {
@@ -138,7 +138,7 @@ export default function JuryVotingForm({
       <section className="card jury-intro-card">
         <small>Persönliches Jury-Voting</small>
         <h2>{jurorName}</h2>
-        <div className="top5-mode-switch" role="group" aria-label="Persönliche Grafik herunterladen">{([5, 12] as const).map(count => <button key={count} className="submit" type="button" onClick={() => exportGraphic(count)} disabled={!canDownload || exporting}>{exporting ? 'PNG wird erstellt…' : `Meine Top ${count} herunterladen`}</button>)}</div>
+        <div className="personal-graphic-downloads" style={{ display: 'grid', gap: 8 }} role="group" aria-label="Persönliche Grafik herunterladen">{([12, 5] as const).map(count => <button key={count} className="submit" type="button" onClick={() => exportGraphic(count)} disabled={!canDownload || exporting === count} aria-disabled={!canDownload || exporting !== null} aria-busy={exporting === count}>{exporting === count ? 'PNG wird erstellt…' : `Meine Top ${count} herunterladen`}</button>)}</div>
         <p><small>{canDownload ? 'Die Grafik zeigt dein zuletzt gespeichertes Jury-Voting.' : 'Speichere zuerst dein vollständiges Jury-Voting.'}</small></p>
         {exportError && <div role="alert" className="notice error">{exportError}</div>}
         <p>Ordne exakt 12 Songs. Platz 1 erhält 12 Punkte, Platz 12 erhält 1 Punkt.</p>
