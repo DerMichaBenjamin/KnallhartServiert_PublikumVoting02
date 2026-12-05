@@ -64,7 +64,15 @@ export async function renderReleaseCheckGraphic(canvas:HTMLCanvasElement, option
   rounded(c,x,y,w,h,Math.min(35,h/2));c.strokeStyle=gradient(c,y,h,winner?['#fff6b8','#dca82c','#fff0a2']:['#fffdf2','#d5aa57','#fff2d5']);c.lineWidth=winner?4:3;c.stroke();
   const rankSize=Math.min(h*.73,96);
   if(winner&&h>=70){crown(c,x+rankW/2-3,y+h*.17,Math.min(h/110,1.15));}
-  text(c,String(row.rank),x+rankW/2-5,y+h*(winner?.68:.52),rankW-20,rankSize,'#18130e',700,true,'center','Georgia, Times New Roman, serif');
+  // Bold italic serif numerals with a subtle outline for consistent visual weight.
+  c.save();
+  const rankLabel=String(row.rank),rankX=x+rankW/2-5,rankY=y+h*(winner?.68:.52);
+  let numeralSize=rankSize;
+  c.textAlign='center';c.textBaseline='middle';
+  do {c.font='italic 900 '+numeralSize+'px Georgia, Times New Roman, serif';if(c.measureText(rankLabel).width<=rankW-24)break;numeralSize--;}while(numeralSize>8);
+  c.fillStyle='#18130e';c.strokeStyle='#18130e';c.lineJoin='round';c.lineWidth=Math.max(1.2,numeralSize*.025);
+  c.strokeText(rankLabel,rankX,rankY);c.fillText(rankLabel,rankX,rankY);
+  c.restore();
   const tx=x+rankW+34,tw=w-rankW-52;
   let ts=Math.min(52,h*.39),as=Math.min(32,h*.27),tl:string[]=[],al:string[]=[];
   for(let n=0;n<100;n++){
