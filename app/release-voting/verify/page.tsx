@@ -1,8 +1,12 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
-import { verifyVoteToken } from '@/lib/emailVerification';
+import { verifyVoteToken, getVerifiedPersonalGraphic } from '@/lib/emailVerification';
+import PersonalVotingGraphicDownload from '@/components/PersonalVotingGraphicDownload';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
+export const metadata = { robots: { index: false, follow: false }, referrer: 'no-referrer' as const };
 
 type VerifySearchParams = Promise<{ token?: string }>;
 
@@ -13,6 +17,8 @@ export default async function Verify({ searchParams }: { searchParams: VerifySea
     ? await verifyVoteToken(token)
     : { ok: false as const, message: 'Der Bestätigungslink ist unvollständig.' };
 
+  const graphic = result.ok ? await getVerifiedPersonalGraphic(token) : null;
+
   return (
     <main className="public-shell">
       <Header />
@@ -22,6 +28,7 @@ export default async function Verify({ searchParams }: { searchParams: VerifySea
           <p className="pill">Knallhart serviert Publikums-Voting</p>
           <h1>{result.ok ? 'Voting bestätigt' : 'Bestätigung fehlgeschlagen'}</h1>
           <p>{result.message}</p>
+          {graphic && <PersonalVotingGraphicDownload {...graphic} />}
           {!result.ok && (
             <p className="muted">
               Falls du den Link aus einer älteren Mail geöffnet hast, stimme bitte noch einmal neu ab. Alte Links können nach Deploys oder abgelaufener Frist ungültig sein.

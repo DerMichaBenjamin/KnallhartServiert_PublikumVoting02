@@ -3,6 +3,7 @@ import 'server-only';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { getSupabaseAdminClient } from './supabaseAdmin';
 import { recheckVoteIntegrityAfterVerification } from './voteIntegrity';
+import { personalGraphicRoundDate } from './personalVotingGraphic';
 
 function env(name: string) {
   return (process.env[name] || '').trim();
@@ -241,4 +242,42 @@ export async function verifyVoteToken(tokenInput: string) {
   await recheckVoteIntegrityAfterVerification(String(data.id));
 
   return { ok: true as const, message: 'Dein Voting wurde bestätigt.' };
+}
+
+/** Return only the ranking belonging to a verified, token-authorized audience vote. */
+export async function getVerifiedPersonalGraphic(tokenInput: string) {
+  const token = tokenInput.trim();
+  if (!token) return null;
+  try {
+    const sb = getSupabaseAdminClient();
+    if (!sb) return null;
+    const { data: vote, error } = await sb.from('release_voting_votes')
+      .select('id,round_id,juror_name,voting_channel,is_verified')
+      .in('verify_token_hash', candidateVerificationTokenHashes(token))
+      .eq('is_verified', true).maybeSingle();
+    if (error || !vote || vote.voting_channel !== 'audience') return null;
+    const [roundResult, itemsResult] = await Promise.all([
+      sb.from('release_voting_rounds').select('title,starts_at,created_at,places_count').eq('id', vote.round_id).maybeSingle(),
+      sb.from('release_voting_vote_items').select('song_id,points').eq('vote_id', vote.id).order('points', { ascending: false }),
+    ]);
+    const round = roundResult.data;
+    const items = itemsResult.data || [];
+    if (roundResult.error || itemsResult.error || !round || Number(round.places_count) !== 12 || items.length !== 12) return null;
+    const ids = items.map(item => String(item.song_id));
+    if (new Set(ids).size !== 12 || items.some((item,index) => Number(item.points) !== 12-index)) return null;
+    const { data: songs, error: songError } = await sb.from('release_voting_songs')
+      .select('id,title,artist').eq('round_id', vote.round_id).in('id', ids);
+    if (songError || !songs || songs.length !== 12) return null;
+    const byId = new Map(songs.map(song => [String(song.id), song]));
+    const ranking = ids.map(id => byId.get(id));
+    if (ranking.some(song => !song)) return null;
+    return {
+      songs: ranking.map(song => ({ title: String(song!.title || ''), artist: String(song!.artist || '') })),
+      name: String(vote.juror_name || ''),
+      roundDate: personalGraphicRoundDate(round),
+    };
+  } catch {
+    // A graphics failure must not invalidate an already confirmed vote.
+    return null;
+  }
 }

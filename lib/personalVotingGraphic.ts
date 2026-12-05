@@ -81,7 +81,7 @@ function drawTextLine(
 }
 
 
-export async function downloadPersonalGraphic(graphicRows: Song[], jurorName: string, roundDate: string) {
+export async function downloadPersonalGraphic(graphicRows: Pick<Song, 'title' | 'artist'>[], jurorName: string, roundDate: string) {
   const image = new Image();
   await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Top-12-Vorlage konnte nicht geladen werden.')); image.src = TOP12_TEMPLATE_SRC; });
   const canvas = document.createElement('canvas'); canvas.width = OUTPUT_WIDTH; canvas.height = OUTPUT_HEIGHT;
