@@ -1,7 +1,7 @@
 import { wrapCanvasText } from '@/lib/canvasText';
 export type GraphicKind = 'overall' | 'jury' | 'public';
 export type GraphicRow = { rank: number; title: string; artist: string };
-export const GRAPHIC_BACKGROUND = '/release-check-mallorca-background.png.png';
+export const GRAPHIC_BACKGROUND = '/release-check-mallorca-background.png';
 export function loadGraphicImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve,reject) => { const image = new Image(); image.onload=()=>resolve(image); image.onerror=()=>reject(new Error('Grafikdatei konnte nicht geladen werden: '+src)); image.src=src; });
 }
