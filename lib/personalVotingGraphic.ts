@@ -81,23 +81,40 @@ function drawTextLine(
 }
 
 
-export async function downloadPersonalGraphic(graphicRows: Pick<Song, 'title' | 'artist'>[], jurorName: string, roundDate: string) {
+export async function downloadPersonalGraphic(graphicRows: Pick<Song, 'title' | 'artist'>[], jurorName: string, roundDate: string, count: 5 | 12 = 12) {
+  if (graphicRows.length < count) throw new Error('Nicht genügend gespeicherte Songs.');
+  graphicRows = graphicRows.slice(0, count);
   const image = new Image();
-  await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Top-12-Vorlage konnte nicht geladen werden.')); image.src = TOP12_TEMPLATE_SRC; });
+  await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Top-12-Vorlage konnte nicht geladen werden.')); image.src = count === 5 ? '/release-check-top5-template-clean.png' : TOP12_TEMPLATE_SRC; });
   const canvas = document.createElement('canvas'); canvas.width = OUTPUT_WIDTH; canvas.height = OUTPUT_HEIGHT;
   const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Grafik konnte nicht erstellt werden.');
   ctx.drawImage(image, 0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT);
   // Replace the original collective headline, preserving the logo and ranking fields.
   ctx.fillStyle = '#090909';
-  ctx.fillRect(0, 318, OUTPUT_WIDTH, 100);
+  ctx.fillRect(0, count === 5 ? 730 : 318, OUTPUT_WIDTH, count === 5 ? 145 : 100);
   ctx.textAlign = 'center';
   const heading = 'Meine Release Check Top ' + graphicRows.length + ' vom ' + roundDate;
   const headingFit = fitWrappedText(ctx, heading, 1000, 1, 38, 22, 'Arial Black, Arial, sans-serif');
-  drawTextLine(ctx, heading, 540, 343, '#ffcf0d', headingFit.fontSize, 'Arial Black, Arial, sans-serif', 900, 'middle');
+  drawTextLine(ctx, heading, 540, count === 5 ? 765 : 343, '#ffcf0d', headingFit.fontSize, 'Arial Black, Arial, sans-serif', 900, 'middle');
   const name = jurorName.trim();
   const nameFit = fitWrappedText(ctx, name, 990, 1, 42, 18, 'Arial Black, Arial, sans-serif');
-  drawTextLine(ctx, name, 540, 390, '#ffffff', nameFit.fontSize, 'Arial Black, Arial, sans-serif', 900, 'middle');
+  drawTextLine(ctx, name, 540, count === 5 ? 825 : 390, '#ffffff', nameFit.fontSize, 'Arial Black, Arial, sans-serif', 900, 'middle');
   const rows = graphicRows.map((song, index) => ({rank: index + 1, title: song.title, artist: song.artist}));
+  if (count === 5) {
+    const rowHeight = (1845 - 875 - 24 * 4) / 5;
+    rows.forEach((row, index) => {
+      const y = 875 + index * (rowHeight + 24);
+      const width = 654;
+      const title = fitWrappedText(ctx, row.title.toUpperCase(), width, 2, 48, 18, 'Arial Black, Arial, sans-serif');
+      const artist = fitWrappedText(ctx, row.artist.toUpperCase(), width, 2, 30, 14, 'Arial Black, Arial, sans-serif');
+      const gap = 6;
+      const height = title.lines.length * title.lineHeight + artist.lines.length * artist.lineHeight + gap;
+      const top = y + rowHeight / 2 - height / 2 + rowHeight * 0.055;
+      ctx.textAlign = 'center';
+      title.lines.forEach((line, i) => drawTextLine(ctx, line, 588, top + (i + 0.5) * title.lineHeight, '#f5f5f5', title.fontSize, 'Arial Black, Arial, sans-serif', 900, 'middle'));
+      artist.lines.forEach((line, i) => drawTextLine(ctx, line, 588, top + title.lines.length * title.lineHeight + gap + (i + 0.5) * artist.lineHeight, '#ffffff', artist.fontSize, 'Arial Black, Arial, sans-serif', 900, 'middle'));
+    });
+  } else {
       const scaleX = OUTPUT_WIDTH / TOP12_SOURCE_WIDTH;
       const scaleY = OUTPUT_HEIGHT / TOP12_SOURCE_HEIGHT;
       const circleCenterX = TOP12_CIRCLE_CENTER_X * scaleX;
@@ -171,8 +188,9 @@ export async function downloadPersonalGraphic(graphicRows: Pick<Song, 'title' | 
       });
 
 
+  }
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('PNG-Export fehlgeschlagen.')), 'image/png'));
-  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'knallhart-serviert-top12-' + (name.normalize('NFKD').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0,80) || 'voting') + '.png'; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'knallhart-serviert-top' + count + '-' + (name.normalize('NFKD').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0,80) || 'voting') + '.png'; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 

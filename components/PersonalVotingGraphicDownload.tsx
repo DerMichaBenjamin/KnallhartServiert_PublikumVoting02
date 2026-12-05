@@ -10,12 +10,12 @@ export default function PersonalVotingGraphicDownload({ songs, name, roundDate }
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  async function download() {
+  async function download(count: 5 | 12) {
     if (loading) return;
     setLoading(true);
     setError('');
     try {
-      await downloadPersonalGraphic(songs, name, roundDate);
+      await downloadPersonalGraphic(songs, name, roundDate, count);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'PNG-Export fehlgeschlagen.');
     } finally {
@@ -24,10 +24,12 @@ export default function PersonalVotingGraphicDownload({ songs, name, roundDate }
   }
   return (
     <section>
-      <p>Teile deine persönlichen Favoriten: Lade deine Top 12 als Instagram-Grafik herunter.</p>
-      <button type="button" className="submit" disabled={loading} onClick={download}>
-        {loading ? 'PNG wird erstellt…' : 'Meine Top 12 als Grafik herunterladen'}
-      </button>
+      <p>Teile deine persönlichen Favoriten: Lade deine Top 5 oder Top 12 als Instagram-Grafik herunter.</p>
+      <div className="top5-mode-switch" role="group" aria-label="Persönliche Grafik herunterladen">
+        {([5, 12] as const).map(count => <button key={count} type="button" className="submit" disabled={loading} onClick={() => download(count)}>
+          {loading ? 'PNG wird erstellt…' : `Meine Top ${count} herunterladen`}
+        </button>)}
+      </div>
       {error && <div role="alert" className="notice error">{error}</div>}
     </section>
   );

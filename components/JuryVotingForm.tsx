@@ -49,10 +49,10 @@ export default function JuryVotingForm({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
   const canDownload = savedRanking.every(Boolean) && savedRanking.length === JURY_PLACES_COUNT;
-  async function exportGraphic() {
+  async function exportGraphic(count: 5 | 12) {
     if (!canDownload || exporting) return;
     setExporting(true); setExportError('');
-    try { await downloadPersonalGraphic(savedRanking.filter((song): song is Song => song !== null), jurorName, roundDate); }
+    try { await downloadPersonalGraphic(savedRanking.filter((song): song is Song => song !== null), jurorName, roundDate, count); }
     catch (error) { setExportError(error instanceof Error ? error.message : 'PNG-Export fehlgeschlagen.'); }
     finally { setExporting(false); }
   }
@@ -138,7 +138,7 @@ export default function JuryVotingForm({
       <section className="card jury-intro-card">
         <small>Persönliches Jury-Voting</small>
         <h2>{jurorName}</h2>
-        <button className="submit" type="button" onClick={exportGraphic} disabled={!canDownload || exporting}>{exporting ? 'PNG wird erstellt…' : 'Meine Top 12 als Grafik herunterladen'}</button>
+        <div className="top5-mode-switch" role="group" aria-label="Persönliche Grafik herunterladen">{([5, 12] as const).map(count => <button key={count} className="submit" type="button" onClick={() => exportGraphic(count)} disabled={!canDownload || exporting}>{exporting ? 'PNG wird erstellt…' : `Meine Top ${count} herunterladen`}</button>)}</div>
         <p><small>{canDownload ? 'Die Grafik zeigt dein zuletzt gespeichertes Jury-Voting.' : 'Speichere zuerst dein vollständiges Jury-Voting.'}</small></p>
         {exportError && <div role="alert" className="notice error">{exportError}</div>}
         <p>Ordne exakt 12 Songs. Platz 1 erhält 12 Punkte, Platz 12 erhält 1 Punkt.</p>
