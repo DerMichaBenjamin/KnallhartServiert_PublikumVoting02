@@ -15,7 +15,7 @@ export default function PersonalVotingGraphicDownload({ songs, name, roundDate }
     setLoading(true);
     setError('');
     try {
-      await downloadPersonalGraphic(songs, name, roundDate, count);
+      await downloadPersonalGraphic(songs, name, roundDate, count, 'public');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'PNG-Export fehlgeschlagen.');
     } finally {
