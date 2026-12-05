@@ -52,7 +52,7 @@ export default function JuryVotingForm({
   async function exportGraphic(count: 5 | 12) {
     if (!canDownload || exporting) return;
     setExporting(true); setExportError('');
-    try { await downloadPersonalGraphic(savedRanking.filter((song): song is Song => song !== null), jurorName, roundDate, count); }
+    try { await downloadPersonalGraphic(savedRanking.filter((song): song is Song => song !== null), jurorName, roundDate, count, 'jury'); }
     catch (error) { setExportError(error instanceof Error ? error.message : 'PNG-Export fehlgeschlagen.'); }
     finally { setExporting(false); }
   }
