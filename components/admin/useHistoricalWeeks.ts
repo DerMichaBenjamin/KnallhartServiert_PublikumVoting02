@@ -26,14 +26,15 @@ export function useHistoricalWeeks() {
   useEffect(() => {
     let cached = memorySnapshot;
     try {
-      const raw = sessionStorage.getItem(CACHE_KEY);
-      if (raw && !cached) {
+      const raw = localStorage.getItem(CACHE_KEY) || sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
         const parsed = JSON.parse(raw) as Snapshot;
-        if (Array.isArray(parsed.weeks) && Array.isArray(parsed.warnings) && typeof parsed.total === 'number' && typeof parsed.updatedAt === 'string') cached = parsed;
+        if (Array.isArray(parsed.weeks) && Array.isArray(parsed.warnings) && typeof parsed.total === 'number' && typeof parsed.updatedAt === 'string') { if (!cached || parsed.updatedAt >= cached.updatedAt) cached = parsed; }
       }
     } catch { /* Storage may be unavailable. */ }
     if (cached) {
       memorySnapshot = cached;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); } catch { /* Storage may be unavailable. */ }
       setSnapshot(cached);
       setTotal(cached.total);
       setProcessed(cached.total);
@@ -71,7 +72,7 @@ export function useHistoricalWeeks() {
         const updated: Snapshot = { weeks: [...byId.values()], total: batchTotal, warnings, updatedAt: new Date().toISOString() };
         memorySnapshot = updated;
         setSnapshot(updated);
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(updated)); } catch { /* Keep in-memory snapshot. */ }
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(updated)); } catch { /* Keep in-memory snapshot. */ }
       }
     } catch (loadError) {
       if (!controller.signal.aborted) {
