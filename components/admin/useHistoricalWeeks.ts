@@ -12,8 +12,6 @@ type BatchResponse = {
   error?: string;
 };
 type Snapshot = { weeks: ReleaseWeekStatistics[]; total: number; warnings: string[]; updatedAt: string };
-const CACHE_KEY = 'ks-admin-statistics-history-v1';
-let memorySnapshot: Snapshot | null = null;
 
 export function useHistoricalWeeks() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -23,24 +21,7 @@ export function useHistoricalWeeks() {
   const [loading, setLoading] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    let cached = memorySnapshot;
-    try {
-      const raw = localStorage.getItem(CACHE_KEY) || sessionStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Snapshot;
-        if (Array.isArray(parsed.weeks) && Array.isArray(parsed.warnings) && typeof parsed.total === 'number' && typeof parsed.updatedAt === 'string') { if (!cached || parsed.updatedAt >= cached.updatedAt) cached = parsed; }
-      }
-    } catch { /* Storage may be unavailable. */ }
-    if (cached) {
-      memorySnapshot = cached;
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); } catch { /* Storage may be unavailable. */ }
-      setSnapshot(cached);
-      setTotal(cached.total);
-      setProcessed(cached.total);
-    }
-    return () => { controllerRef.current?.abort(); controllerRef.current = null; };
-  }, []);
+  useEffect(() => () => { controllerRef.current?.abort(); controllerRef.current = null; }, []);
 
   async function retry() {
     if (controllerRef.current) return;
@@ -70,9 +51,7 @@ export function useHistoricalWeeks() {
       }
       if (!controller.signal.aborted) {
         const updated: Snapshot = { weeks: [...byId.values()], total: batchTotal, warnings, updatedAt: new Date().toISOString() };
-        memorySnapshot = updated;
         setSnapshot(updated);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(updated)); } catch { /* Keep in-memory snapshot. */ }
       }
     } catch (loadError) {
       if (!controller.signal.aborted) {
