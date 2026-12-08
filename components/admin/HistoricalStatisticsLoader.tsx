@@ -31,6 +31,6 @@ export default function HistoricalStatisticsLoader() {
       <div><span className="ks-section-kicker">Externe Analysen</span><h2>Gesamtdaten exportieren</h2><p>CSV enthält alle Songzeilen. XLSX ergänzt Wochen- und Künstlerübersichten in eigenen Tabellenblättern.</p></div>
       <div className="ks-inline-actions"><button className="ks-button secondary" type="button" onClick={() => exportAll('csv')}>Alle Umfragen als CSV</button><button className="ks-button primary" type="button" onClick={() => exportAll('xlsx')}>Alle Umfragen als XLSX</button></div>
     </section>
-    {(artists.length > 0 || !!updatedAt) && <ArtistHistoryExplorer artists={artists} />}
+    <ArtistHistoryExplorer />
   </>;
 }
