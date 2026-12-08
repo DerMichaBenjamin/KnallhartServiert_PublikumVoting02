@@ -411,7 +411,7 @@ export function buildWeekComparison(current: ReleaseWeekStatistics, allWeeks: Re
   ];
 }
 
-function normalizeArtist(value: string) {
+export function normalizeArtist(value: string) {
   return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('de-DE');
 }
 
@@ -448,7 +448,7 @@ export function splitArtistCredits(value: string) {
  * "HURENSOHN - JEBROER REMIX" / "Rumbombe, Jebroer". Die gespeicherten
  * Daten werden nicht verändert; die Reparatur gilt nur für die Statistik.
  */
-function artistCreditsForStatistics(song: Pick<Song, 'title' | 'artist'>) {
+export function artistCreditsForStatistics(song: Pick<Song, 'title' | 'artist'>) {
   const artist = String(song.artist || '').trim();
   if (!artist) return splitArtistCredits('');
   const reconstructed = splitSongLine(`${String(song.title || '').trim()} - ${artist}`);
