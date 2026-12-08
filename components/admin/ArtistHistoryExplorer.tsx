@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ArtistHistory } from '@/lib/releaseStatisticsCore';
 
 const COLORS = ['#6d4ee8', '#e97919', '#168657'];
@@ -44,31 +44,65 @@ function ArtistTimeline({ artists }: { artists: ArtistHistory[] }) {
   </div>;
 }
 
-export default function ArtistHistoryExplorer({ artists }: { artists: ArtistHistory[] }) {
+export default function ArtistHistoryExplorer() {
   const [query, setQuery] = useState('');
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const selected = selectedKeys.map((key) => artists.find((artist) => artist.key === key)).filter((artist): artist is ArtistHistory => Boolean(artist));
-  const suggestions = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase('de-DE');
-    if (!normalized) return [];
-    return artists.filter((artist) => !selectedKeys.includes(artist.key) && artist.name.toLocaleLowerCase('de-DE').includes(normalized)).slice(0, 8);
-  }, [artists, query, selectedKeys]);
+  const [selected, setSelected] = useState<ArtistHistory[]>([]);
+  const [matches, setMatches] = useState<Array<{ key: string; name: string; participations: number }>>([]);
+  const [searching, setSearching] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const suggestions = matches.filter(artist => !selected.some(item => item.key === artist.key)).slice(0, 8);
 
-  function add(key: string) {
-    if (selectedKeys.includes(key) || selectedKeys.length >= 3) return;
-    setSelectedKeys((current) => [...current, key]);
-    setQuery('');
+  useEffect(() => {
+    const controller = new AbortController();
+    setMatches([]);
+    setSearching(false);
+    if (query.trim().length < 2) return;
+    setSearching(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch('/api/admin/statistics/artist?q=' + encodeURIComponent(query.trim()), { signal: controller.signal, cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Künstlersuche fehlgeschlagen.');
+        if (!controller.signal.aborted) setMatches(data.suggestions || []);
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Künstlersuche fehlgeschlagen.');
+      } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, 300);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query]);
+
+  async function add(key: string) {
+    if (loading || selected.some(item => item.key === key) || selected.length >= 3) return;
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/admin/statistics/artist?key=' + encodeURIComponent(key), { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Künstlerstatistik fehlgeschlagen.');
+      if (!data.artist) throw new Error('Für diesen Künstler liegen keine gewerteten Umfragen vor.');
+      setSelected(current => [...current.filter(item => item.key !== key), data.artist].slice(0, 3));
+      setQuery('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Künstlerstatistik fehlgeschlagen.');
+    } finally { setLoading(false); }
   }
 
   return <section className="ks-card ks-stat-section" id="artist-history">
     <div className="ks-section-heading"><div><span className="ks-section-kicker">Historische Auswertung</span><h2>Künstlerhistorie und Vergleich</h2><p>Bis zu drei einzelne Künstler auswählen – auch Feature-Gäste und Mitglieder gemeinsamer Song-Credits werden separat ausgewertet.</p></div></div>
     <div className="ks-artist-picker">
-      <label><span>Künstler suchen</span><input type="search" value={query} disabled={selected.length >= 3} placeholder={selected.length >= 3 ? 'Maximal drei ausgewählt' : 'Name eingeben …'} role="combobox" aria-expanded={suggestions.length > 0} aria-controls="artist-suggestions" onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && suggestions[0]) { event.preventDefault(); add(suggestions[0].key); } }} /></label>
-      {suggestions.length > 0 && <div className="ks-artist-suggestions" id="artist-suggestions" role="listbox">{suggestions.map((artist) => <button key={artist.key} type="button" role="option" aria-selected="false" onClick={() => add(artist.key)}><strong>{artist.name}</strong><span>{artist.participations} {artist.participations === 1 ? 'Teilnahme' : 'Teilnahmen'}</span></button>)}</div>}
-      <div className="ks-selected-artists">{selected.map((artist, index) => <button key={artist.key} type="button" style={{ borderColor: COLORS[index] }} onClick={() => setSelectedKeys((current) => current.filter((key) => key !== artist.key))}>{artist.name}<span aria-hidden="true">×</span></button>)}</div>
+      <label><span>Künstler suchen</span><input type="search" value={query} disabled={loading || selected.length >= 3} placeholder={selected.length >= 3 ? 'Maximal drei ausgewählt' : 'Name eingeben …'} role="combobox" aria-expanded={suggestions.length > 0} aria-controls="artist-suggestions" onChange={(event) => { setError(''); setQuery(event.target.value); }} onKeyDown={(event) => { if (event.key === 'Enter' && suggestions[0]) { event.preventDefault(); add(suggestions[0].key); } }} /></label>
+      {suggestions.length > 0 && <div className="ks-artist-suggestions" id="artist-suggestions" role="listbox">{suggestions.map((artist) => <button key={artist.key} type="button" role="option" aria-selected="false" disabled={loading} onClick={() => add(artist.key)}><strong>{artist.name}</strong><span>{artist.participations} {artist.participations === 1 ? 'Teilnahme' : 'Teilnahmen'}</span></button>)}</div>}
+      <div className="ks-selected-artists">{selected.map((artist, index) => <button key={artist.key} type="button" style={{ borderColor: COLORS[index] }} onClick={() => setSelected((current) => current.filter((item) => item.key !== artist.key))}>{artist.name}<span aria-hidden="true">×</span></button>)}</div>
     </div>
 
-    {!selected.length && <div className="ks-artist-empty"><strong>{artists.length} einzelne Künstler verfügbar</strong><p>Beginne oben mit der Suche. Gemeinsame Credits werden in einzelne Künstler zerlegt; unterschiedliche Schreibweisen werden weiterhin nicht automatisch vermischt.</p></div>}
+    {searching && <p role="status">Künstler werden gesucht …</p>}
+    {loading && <p role="status">Relevante Votingrunden werden ausgewertet …</p>}
+    {error && <div className="notice error">{error}</div>}
+    {!searching && !loading && query.trim().length >= 2 && !suggestions.length && !error && <p>Keine passenden Künstler gefunden.</p>}
+    {!selected.length && <div className="ks-artist-empty"><strong>Künstler direkt suchen</strong><p>Beginne oben mit der Suche. Gemeinsame Credits werden in einzelne Künstler zerlegt; unterschiedliche Schreibweisen werden weiterhin nicht automatisch vermischt.</p></div>}
     {selected.length > 0 && <>
       <div className={`ks-artist-card-grid count-${selected.length}`}>{selected.map((artist, index) => <article key={artist.key} style={{ borderTopColor: COLORS[index] }}><header><strong>{artist.name}</strong><small>Letzte Teilnahme: {shortDate(artist.lastParticipation)}</small></header><dl><div><dt>Teilnahmen</dt><dd>{artist.participations}</dd></div><div><dt>Ø Platz</dt><dd>{rank(artist.averageRank)}</dd></div><div><dt>Beste</dt><dd>{artist.bestRank ?? '—'}</dd></div><div><dt>Schlechteste</dt><dd>{artist.worstRank ?? '—'}</dd></div><div><dt>Siege</dt><dd>{artist.wins}</dd></div><div><dt>Top 3 / Top 5</dt><dd>{artist.top3} / {artist.top5}</dd></div><div><dt>Publikum Ø Platz</dt><dd>{rank(artist.averageAudienceRank)}</dd></div><div><dt>Jury Ø Platz</dt><dd>{rank(artist.averageJuryRank)}</dd></div></dl></article>)}</div>
       <div className="ks-artist-timeline"><h3>Platzierungsverlauf</h3><p>Platz 1 steht oben. Punkte zeigen einzelne Songteilnahmen; Details erscheinen beim Darüberfahren.</p><ArtistTimeline artists={selected} /></div>
