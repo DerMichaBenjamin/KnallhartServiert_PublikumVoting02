@@ -94,6 +94,7 @@ export default function WeeklyStatistics({ stats }: { stats: ReleaseWeekStatisti
 
     <section className="ks-card ks-stat-section" id="week-comparison">
       <div className="ks-section-heading"><div><span className="ks-section-kicker">Historischer Kontext</span><h2>Diese Woche im Vergleich</h2><p>Vergleich mit dem Durchschnitt aller anderen tatsächlich durchgeführten Voting-Wochen.</p></div></div>
+      <div className="ks-inline-actions"><button className="ks-button small secondary" type="button" disabled={history.loading} onClick={history.retry}>Historische Vergleichsdaten aktualisieren</button><small>{history.updatedAt ? `Stand: ${new Date(history.updatedAt).toLocaleString('de-DE')}` : 'Noch keine Historie geladen'}</small></div>
       {history.loading && <div className="ks-inline-load-status" role="status"><span>Historische Vergleichsdaten werden geladen</span><strong>{history.processed} von {history.total || '…'}</strong></div>}
       {history.error && <div className="notice error"><strong>Der historische Vergleich ist derzeit nicht vollständig.</strong><br />{history.error}<div className="ks-inline-actions"><button className="ks-button small secondary" type="button" onClick={history.retry}>Erneut versuchen</button></div></div>}
       {history.warnings.length > 0 && <details className="ks-method-note"><summary>{history.warnings.length} Altrunden wurden beim Vergleich übersprungen</summary><ul>{history.warnings.map((warning, index) => <li key={`${warning}-${index}`}>{warning}</li>)}</ul></details>}
