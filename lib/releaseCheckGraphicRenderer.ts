@@ -75,11 +75,15 @@ export async function renderReleaseCheckGraphic(canvas:HTMLCanvasElement, option
   c.restore();
   const tx=x+rankW+34,tw=w-rankW-52;
   let ts=Math.min(52,h*.39),as=Math.min(32,h*.27),tl:string[]=[],al:string[]=[];
-  for(let n=0;n<100;n++){
+  // Preserve every character. Prefer reducing artist text before the title.
+  const minPreferredArtistSize=Math.min(as,18), minPreferredTitleSize=Math.min(ts,24);
+  for(;;){
    c.font='900 '+ts+'px Arial, sans-serif';tl=wrapCanvasText(c,row.title.toUpperCase(),tw);
    c.font='600 '+as+'px Arial, sans-serif';al=wrapCanvasText(c,row.artist.toUpperCase(),tw);
    if(tl.length*ts*1.03+al.length*as*1.03+4<=h-12)break;
-   ts*=.94;as*=.94;
+   if(as>minPreferredArtistSize){as=Math.max(minPreferredArtistSize,as*.94);}
+   else if(ts>minPreferredTitleSize){ts=Math.max(minPreferredTitleSize,ts*.94);}
+   else {ts*=.94;as*=.94;}
   }
   const total=tl.length*ts*1.03+al.length*as*1.03+4;let ty=y+(h-total)/2;
   for(const line of tl){text(c,line,tx,ty+ts*.515,tw,ts,winner?'#fffaf0':'#18130e',900,false,'left');ty+=ts*1.03;}
