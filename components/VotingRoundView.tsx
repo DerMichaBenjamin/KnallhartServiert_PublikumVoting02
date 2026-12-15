@@ -69,6 +69,30 @@ export default async function VotingRoundView({ round, variant = 'public' }: Vot
           </div>
         </div>
 
+        {special && (
+          <section aria-labelledby="durchgefallen-playlist-heading" style={{ margin: '0 0 24px' }}>
+            <h2 id="durchgefallen-playlist-heading" style={{ margin: '0 0 8px' }}>
+              Spotify-Playlist: Knallhart durchgefallen
+            </h2>
+            <p style={{ margin: '0 0 12px' }}>
+              Hör dir die Songs fürs Sondervoting an.
+            </p>
+            <iframe
+              title="Spotify-Playlist: Knallhart durchgefallen"
+              src="https://open.spotify.com/embed/playlist/2cpO8rhHBRWP2SEsLegNQC"
+              width="100%"
+              height="352"
+              style={{ display: 'block', border: 0, borderRadius: 12, marginBottom: 8 }}
+              loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+            />
+            <a className="btn dark" href="https://open.spotify.com/playlist/2cpO8rhHBRWP2SEsLegNQC" target="_blank" rel="noopener noreferrer">
+              Playlist in Spotify öffnen
+            </a>
+          </section>
+        )}
+
         {isLive ? (
           <PublicVotingForm roundId={round.id} roundTitle={round.title} roundDate={personalGraphicRoundDate(round)} special={special} placesCount={round.places_count} songs={publicSongs} votingChannel={isDj ? 'dj' : 'audience'} />
         ) : shouldShowResults ? (
