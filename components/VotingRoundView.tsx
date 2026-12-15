@@ -1,3 +1,4 @@
+import { DURCHGEFALLEN_TITLE, isDurchgefallenRound } from '@/lib/durchgefallenBrand';
 import { personalGraphicRoundDate } from '@/lib/personalVotingGraphic';
 import Link from 'next/link';
 import Header from '@/components/Header';
@@ -13,6 +14,7 @@ type VotingRoundViewProps = {
 
 export default async function VotingRoundView({ round, variant = 'public' }: VotingRoundViewProps) {
   const isDj = variant === 'dj';
+  const special = !isDj && isDurchgefallenRound(round.slug);
   const titleLabel = isDj ? 'DJ-Voting' : 'Publikums-Voting';
   const resultLabel = isDj ? 'Endstand DJ-Voting' : 'Endstand User-Voting';
   const backHref = isDj ? '/dj-voting' : '/release-voting';
@@ -32,15 +34,29 @@ export default async function VotingRoundView({ round, variant = 'public' }: Vot
   const zonk = shouldShowResults ? results!.zonk.filter((entry) => entry.count > 0) : [];
 
   return (
-    <main className="voting-page">
-      <SpotifySidebar playlistId={round.spotify_playlist_id} />
+    <main className={special ? "voting-page durchgefallen-page" : "voting-page"}>
+      <SpotifySidebar playlistId={round.spotify_playlist_id} special={special} />
       <section className="voting-main">
         <Header />
-        <h1>
-          Knallhart serviert<br />
-          <span>{titleLabel}</span>
-        </h1>
-        <p>Wähle deine 12 Favoriten und bestätige deine Stimme per E-Mail.</p>
+        {special ? (
+          <section className="durchgefallen-hero" aria-labelledby="durchgefallen-heading">
+            <div className="durchgefallen-copy">
+              <p className="durchgefallen-badge">Sondervoting</p>
+              <h1 id="durchgefallen-heading">{DURCHGEFALLEN_TITLE}</h1>
+              <p>Wähle deine {round.places_count} Favoriten aus den durchgefallenen Songs und bestätige deine Stimme per E-Mail.</p>
+            </div>
+            <svg className="durchgefallen-stamp" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+              <circle cx="80" cy="80" r="68" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="5 6" />
+              <circle cx="80" cy="80" r="52" fill="none" stroke="currentColor" strokeWidth="3" />
+              <path d="M56 56l48 48m0-48-48 48" fill="none" stroke="currentColor" strokeWidth="15" strokeLinecap="round" />
+            </svg>
+          </section>
+        ) : (
+          <>
+            <h1>Knallhart serviert<br /><span>{titleLabel}</span></h1>
+            <p>Wähle deine 12 Favoriten und bestätige deine Stimme per E-Mail.</p>
+          </>
+        )}
 
         <div className="status-grid">
           <div className="status-card">
@@ -54,7 +70,7 @@ export default async function VotingRoundView({ round, variant = 'public' }: Vot
         </div>
 
         {isLive ? (
-          <PublicVotingForm roundId={round.id} roundTitle={round.title} roundDate={personalGraphicRoundDate(round)} placesCount={round.places_count} songs={publicSongs} votingChannel={isDj ? 'dj' : 'audience'} />
+          <PublicVotingForm roundId={round.id} roundTitle={round.title} roundDate={personalGraphicRoundDate(round)} special={special} placesCount={round.places_count} songs={publicSongs} votingChannel={isDj ? 'dj' : 'audience'} />
         ) : shouldShowResults ? (
           <section className="card">
             <h2>{resultLabel}</h2>

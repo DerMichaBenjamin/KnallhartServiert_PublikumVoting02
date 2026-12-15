@@ -19,16 +19,22 @@ function text(c:CanvasRenderingContext2D,s:string,x:number,y:number,w:number,siz
 function crown(c:CanvasRenderingContext2D,x:number,y:number,s:number) {
  c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#17120b';c.beginPath();c.moveTo(-20,-8);c.lineTo(-11,3);c.lineTo(0,-14);c.lineTo(11,3);c.lineTo(20,-8);c.lineTo(15,13);c.lineTo(-15,13);c.closePath();c.fill();c.fillRect(-15,16,30,4);c.restore();
 }
-export async function renderReleaseCheckGraphic(canvas:HTMLCanvasElement, options:{kind:GraphicKind;count:5|12;rows:GraphicRow[];date:string;name?:string;background?:HTMLImageElement}) {
- const [bg,logo]=await Promise.all([options.background?Promise.resolve(options.background):loadGraphicImage(GRAPHIC_BACKGROUND),loadGraphicImage('/khs-logo.png')]);
+export async function renderReleaseCheckGraphic(canvas:HTMLCanvasElement, options:{kind:GraphicKind;count:5|12;rows:GraphicRow[];date:string;name?:string;background?:HTMLImageElement;special?:boolean}) {
+ const [bg,logo]=await Promise.all([options.special?Promise.resolve(null):options.background?Promise.resolve(options.background):loadGraphicImage(GRAPHIC_BACKGROUND),loadGraphicImage('/khs-logo.png')]);
  if(document.fonts)await document.fonts.ready;
  canvas.width=1080;canvas.height=1920;
  const c=canvas.getContext('2d');if(!c)throw new Error('Canvas nicht verfügbar.');
- const scale=Math.max(1080/bg.width,1920/bg.height);
- c.drawImage(bg,(1080-bg.width*scale)/2,(1920-bg.height*scale)/2,bg.width*scale,bg.height*scale);
- const veil=c.createLinearGradient(0,0,0,850);veil.addColorStop(0,'rgba(255,244,218,.08)');veil.addColorStop(.45,'rgba(255,244,218,.76)');veil.addColorStop(1,'rgba(255,244,218,0)');c.fillStyle=veil;c.fillRect(0,0,1080,850);
+ if (bg) {
+  const scale=Math.max(1080/bg.width,1920/bg.height);
+  c.drawImage(bg,(1080-bg.width*scale)/2,(1920-bg.height*scale)/2,bg.width*scale,bg.height*scale);
+  const veil=c.createLinearGradient(0,0,0,850);veil.addColorStop(0,'rgba(255,244,218,.08)');veil.addColorStop(.45,'rgba(255,244,218,.76)');veil.addColorStop(1,'rgba(255,244,218,0)');c.fillStyle=veil;c.fillRect(0,0,1080,850);
+ } else {
+  c.fillStyle=gradient(c,0,1920,['#231119','#481827','#211019']); c.fillRect(0,0,1080,1920);
+  c.fillStyle='#ff777e'; c.fillRect(53,329,974,8);
+  c.fillStyle='#ffe9cb'; c.fillRect(82,1850,916,4);
+ }
  const lw= Math.min(650,350*logo.width/logo.height),lh=lw*logo.height/logo.width;c.drawImage(logo,(1080-lw)/2,12,lw,lh);
- const heading=options.kind==='overall'?'UNSERE TOP '+options.count+' DES':'MEINE TOP '+options.count+' DES';
+ const heading=options.special?'SONDERVOTING · MEINE TOP '+options.count:options.kind==='overall'?'UNSERE TOP '+options.count+' DES':'MEINE TOP '+options.count+' DES';
  // Cream and gold headline panel, matching the selected reference.
  c.save();
  rounded(c,53,357,974,170,43);
@@ -41,11 +47,11 @@ export async function renderReleaseCheckGraphic(canvas:HTMLCanvasElement, option
  for(const ch of letters){c.fillText(ch,hx,390);hx+=c.measureText(ch).width+tracking;}
  c.fillStyle='#b88a35';const leftEnd=540-headingWidth/2-35;const rightStart=540+headingWidth/2+35;
  c.fillRect(135,393,Math.max(0,leftEnd-135),2);c.fillRect(rightStart,393,Math.max(0,945-rightStart),2);
- text(c,'RELEASE CHECK',540,463,896,94,'#17130e',900,true,'center','Arial Black, Arial, sans-serif');
+ text(c,options.special?'KNALLHART DURCHGEFALLEN':'RELEASE CHECK',540,463,896,94,options.special?'#701b38':'#17130e',900,true,'center','Arial Black, Arial, sans-serif');
  c.restore();
  c.save();c.shadowColor='rgba(55,30,0,.24)';c.shadowBlur=6;c.shadowOffsetY=4;c.beginPath();c.moveTo(190,523);c.lineTo(895,523);c.quadraticCurveTo(909,523,903,538);c.lineTo(883,577);c.quadraticCurveTo(880,587,865,587);c.lineTo(175,587);c.quadraticCurveTo(163,587,168,573);c.lineTo(185,533);c.closePath();c.fillStyle=gradient(c,523,64,['#ffe98b','#ffd34d','#e9ae25']);c.fill();c.restore();
  c.save();c.strokeStyle='#21180b';c.lineWidth=3;rounded(c,220,540,32,28,3);c.stroke();c.beginPath();c.moveTo(220,548);c.lineTo(252,548);c.moveTo(228,535);c.lineTo(228,544);c.moveTo(244,535);c.lineTo(244,544);c.stroke();for(let i=0;i<3;i++)for(let j=0;j<2;j++)c.fillRect(226+i*8,552+j*7,4,4);c.restore();
- text(c,'RELEASE CHECK VOM '+options.date,567,555,595,34,'#18130b',900);
+ text(c,(options.special?'SONDERVOTING VOM ':'RELEASE CHECK VOM ')+options.date,567,555,595,34,'#18130b',900);
  let top=620;
  if(options.kind!=='overall'){
   rounded(c,110,610,860,126,26);c.fillStyle='#211c15';c.fill();c.lineWidth=3;c.strokeStyle='#e3b94e';c.stroke();
