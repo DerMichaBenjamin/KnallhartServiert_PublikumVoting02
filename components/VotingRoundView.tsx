@@ -43,7 +43,7 @@ export default async function VotingRoundView({ round, variant = 'public' }: Vot
             <div className="durchgefallen-copy">
               <p className="durchgefallen-badge">Sondervoting</p>
               <h1 id="durchgefallen-heading">{DURCHGEFALLEN_TITLE}</h1>
-              <p>Wähle deine {round.places_count} Favoriten aus den durchgefallenen Songs und bestätige deine Stimme per E-Mail.</p>
+              <p>{round.slug === 'knallhart-durchgefallen-2026' ? 'Wähle die zwölf Malle-Songs, die für dich dieses Jahr am schlechtesten waren. Wer ist bei dir knallhart durchgefallen?' : <>Wähle deine {round.places_count} Favoriten aus den durchgefallenen Songs und bestätige deine Stimme per E-Mail.</>}</p>
             </div>
             <svg className="durchgefallen-stamp" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
               <circle cx="80" cy="80" r="68" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="5 6" />
