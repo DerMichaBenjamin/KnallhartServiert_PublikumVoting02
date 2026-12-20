@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true">
+<defs>
+ <linearGradient id="base" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#12192f"/><stop offset=".50" stop-color="#152a31"/><stop offset="1" stop-color="#171b2e"/></linearGradient>
+ <radialGradient id="a"><stop stop-color="#95ed9d" stop-opacity=".36"/><stop offset="1" stop-color="#95ed9d" stop-opacity="0"/></radialGradient>
+ <radialGradient id="b"><stop stop-color="#ddff63" stop-opacity=".22"/><stop offset="1" stop-color="#ddff63" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M25 21v8m-4-4h8" stroke="#a1ffd2" stroke-opacity=".14" stroke-width="2"/></pattern>
+ <linearGradient id="line" x2="1" gradientUnits="objectBoundingBox"><stop stop-color="#d8ff66"/><stop offset="1" stop-color="#7fffc1"/></linearGradient>
+</defs>
+<path d="M0 0h1080v1920H0z" fill="url(#base)"/>
+<ellipse cx="985" cy="650" rx="760" ry="820" fill="url(#a)"/>
+<ellipse cx="40" cy="1330" rx="640" ry="840" fill="url(#b)"/>
+<path d="M0 0h1080v1920H0z" fill="url(#grid)"/>
+<g fill="none" stroke="url(#line)" stroke-width="5" stroke-linecap="round" opacity=".38">
+ <path d="M32 720h80l21-27 21 55 27-91 26 127 31-105 19 41h93M738 1120h70l18-27 24 61 24-89 29 120 31-94 15 29h100"/>
+ <path d="M68 1700h126l22-18 17 42 21-61 24 86 21-73 17 24h78"/>
+</g>
+<g fill="none" stroke="#baffae" opacity=".12"><circle cx="1080" cy="950" r="290"/><circle cx="1080" cy="950" r="355"/><circle cx="-55" cy="1510" r="330"/></g>
+</svg>
