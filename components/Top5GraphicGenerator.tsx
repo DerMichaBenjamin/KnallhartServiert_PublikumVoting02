@@ -93,6 +93,7 @@ function splitArtistCandidates(label: string) {
 }
 
 export default function Top5GraphicGenerator({ round, songs, publicLeaderboard, publicVerifiedVotes, juryData, variant = 'full' }: Props) {
+  const annual2026 = round.slug === 'knallhart-durchgefallen-2026';
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const previewObjectUrlRef = useRef('');
@@ -263,7 +264,7 @@ export default function Top5GraphicGenerator({ round, songs, publicLeaderboard, 
     let cancelled=false;
     setTemplateReady(false);
     const scratch=document.createElement('canvas');
-    void renderReleaseCheckGraphic(scratch,{kind:'overall',count:graphicMode==='top5'?5:12,rows:graphicRows,date:shortDateLabel}).then(()=>{
+    void renderReleaseCheckGraphic(scratch,{kind:'overall',count:graphicMode==='top5'?5:12,rows:graphicRows,date:shortDateLabel, annual2026: annual2026 ? (votingIncomplete ? 'provisional' : 'final') : undefined}).then(()=>{
       if(cancelled)return;
       canvas.width=OUTPUT_WIDTH;canvas.height=OUTPUT_HEIGHT;
       const ctx=canvas.getContext('2d');
@@ -277,7 +278,7 @@ export default function Top5GraphicGenerator({ round, songs, publicLeaderboard, 
       },'image/png');
     }).catch(error=>{if(!cancelled)setNotice({type:'error',text:error instanceof Error?error.message:'Grafik konnte nicht erstellt werden.'});});
     return ()=>{cancelled=true;};
-  },[graphicMode,graphicRows,shortDateLabel,shouldRender]);
+  },[annual2026,graphicMode,graphicRows,shortDateLabel,shouldRender,votingIncomplete]);
 
   useEffect(() => () => {
     if (previewObjectUrlRef.current) URL.revokeObjectURL(previewObjectUrlRef.current);
@@ -360,7 +361,7 @@ export default function Top5GraphicGenerator({ round, songs, publicLeaderboard, 
     <section ref={sectionRef} id="top5" className={`admin-card top5-graphic-card ${variant === 'compact' ? 'top5-compact' : ''}`}>
       <div className="top5-graphic-header">
         <div>
-          <h2>Release-Check-Grafik</h2>
+          <h2>{annual2026 ? 'Knallhart durchgefallen 2026 · Ergebnisgrafik' : 'Release-Check-Grafik'}</h2>
           <p className="admin-help-text">
             Wähle <b>Top 5</b> oder <b>Top 12</b>. Beide Grafiken werden automatisch aus der <b>Gesamtwertung Jury + Publikum</b> erzeugt.
           </p>

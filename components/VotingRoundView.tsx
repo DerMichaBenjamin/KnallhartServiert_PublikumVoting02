@@ -15,6 +15,7 @@ type VotingRoundViewProps = {
 export default async function VotingRoundView({ round, variant = 'public' }: VotingRoundViewProps) {
   const isDj = variant === 'dj';
   const special = !isDj && isDurchgefallenRound(round.slug);
+  const annual2026 = special && round.slug === 'knallhart-durchgefallen-2026';
   const titleLabel = isDj ? 'DJ-Voting' : 'Publikums-Voting';
   const resultLabel = isDj ? 'Endstand DJ-Voting' : 'Endstand User-Voting';
   const backHref = isDj ? '/dj-voting' : '/release-voting';
@@ -39,11 +40,11 @@ export default async function VotingRoundView({ round, variant = 'public' }: Vot
       <section className="voting-main">
         <Header />
         {special ? (
-          <section className="durchgefallen-hero" aria-labelledby="durchgefallen-heading">
+          <section className={`durchgefallen-hero${annual2026 ? ' durchgefallen-2026-hero' : ''}`} aria-labelledby="durchgefallen-heading">
             <div className="durchgefallen-copy">
-              <p className="durchgefallen-badge">Sondervoting</p>
-              <h1 id="durchgefallen-heading">{DURCHGEFALLEN_TITLE}</h1>
-              <p>{round.slug === 'knallhart-durchgefallen-2026' ? 'Wähle die zwölf Malle-Songs, die für dich dieses Jahr am schlechtesten waren. Wer ist bei dir knallhart durchgefallen?' : <>Wähle deine {round.places_count} Favoriten aus den durchgefallenen Songs und bestätige deine Stimme per E-Mail.</>}</p>
+              <p className="durchgefallen-badge">{annual2026 && shouldShowResults ? 'Finale Auswertung' : 'Sondervoting'}</p>
+              <h1 id="durchgefallen-heading">{DURCHGEFALLEN_TITLE}{annual2026 && <span className="durchgefallen-2026-result">{isLive ? 'Wähle die Songs mit dem größten Trash-Faktor 2026' : 'Die besten Trash-Songs 2026'}</span>}</h1>
+              <p>{annual2026 && shouldShowResults ? 'Das Ergebnis des Sondervotings von Knallhart serviert.' : annual2026 && !isLive ? 'Die Abstimmung ist geschlossen. Das Ergebnis ist noch nicht freigegeben.' : annual2026 ? 'Wähle die zwölf Malle-Songs, die für dich dieses Jahr am schlechtesten waren. Wer ist bei dir knallhart durchgefallen?' : <>Wähle deine {round.places_count} Favoriten aus den durchgefallenen Songs und bestätige deine Stimme per E-Mail.</>}</p>
             </div>
             <svg className="durchgefallen-stamp" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
               <circle cx="80" cy="80" r="68" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="5 6" />
