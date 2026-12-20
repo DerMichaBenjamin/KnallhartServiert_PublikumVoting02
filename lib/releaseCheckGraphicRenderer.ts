@@ -49,7 +49,8 @@ export async function renderReleaseCheckGraphic(canvas:HTMLCanvasElement, option
  for(const ch of letters){c.fillText(ch,hx,390);hx+=c.measureText(ch).width+tracking;}
  c.fillStyle='#b88a35';const leftEnd=540-headingWidth/2-35;const rightStart=540+headingWidth/2+35;
  c.fillRect(135,393,Math.max(0,leftEnd-135),2);c.fillRect(rightStart,393,Math.max(0,945-rightStart),2);
- text(c,options.annual2026?'KNALLHART DURCHGEFALLEN 2026':options.special?'KNALLHART DURCHGEFALLEN':'RELEASE CHECK',540,463,896,94,options.special?'#701b38':'#17130e',900,true,'center','Arial Black, Arial, sans-serif');
+ text(c,options.annual2026||options.special?'KNALLHART DURCHGEFALLEN':'RELEASE CHECK',540,options.annual2026?443:463,896,options.annual2026?68:94,options.special?'#701b38':'#17130e',900,true,'center','Arial Black, Arial, sans-serif');
+ if(options.annual2026)text(c,'Die besten Trash-Songs 2026',540,493,850,40,'#263b27',800,true,'center');
  c.restore();
  c.save();c.shadowColor='rgba(55,30,0,.24)';c.shadowBlur=6;c.shadowOffsetY=4;c.beginPath();c.moveTo(190,523);c.lineTo(895,523);c.quadraticCurveTo(909,523,903,538);c.lineTo(883,577);c.quadraticCurveTo(880,587,865,587);c.lineTo(175,587);c.quadraticCurveTo(163,587,168,573);c.lineTo(185,533);c.closePath();c.fillStyle=gradient(c,523,64,['#ffe98b','#ffd34d','#e9ae25']);c.fill();c.restore();
  c.save();c.strokeStyle='#21180b';c.lineWidth=3;rounded(c,220,540,32,28,3);c.stroke();c.beginPath();c.moveTo(220,548);c.lineTo(252,548);c.moveTo(228,535);c.lineTo(228,544);c.moveTo(244,535);c.lineTo(244,544);c.stroke();for(let i=0;i<3;i++)for(let j=0;j<2;j++)c.fillRect(226+i*8,552+j*7,4,4);c.restore();
