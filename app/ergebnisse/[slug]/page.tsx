@@ -1,3 +1,6 @@
+import type { Metadata } from 'next';
+import { cache } from 'react';
+import { keepOutOfSearch, publicPageSeo } from '@/lib/publicSeo';
 import Header from '@/components/Header';
 import { combineSongLine, getRoundBySlug, getRoundResults } from '@/lib/releaseVoting';
 import { formatDateTimeDE } from '@/lib/dateTime';
@@ -12,9 +15,22 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const getPublicResultRound = cache(getRoundBySlug);
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const round = await getPublicResultRound(slug);
+  if (!round?.is_public_results) return keepOutOfSearch;
+  return publicPageSeo(
+    '/ergebnisse/' + encodeURIComponent(round.slug),
+    round.title + ' – Ergebnisse | Knallhart serviert',
+    'Die veröffentlichten Ergebnisse zu „' + round.title + '“: Platzierungen und Punkte aus dem Publikums-Voting.',
+  );
+}
+
 export default async function ErgebnisDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const round = await getRoundBySlug(slug);
+  const round = await getPublicResultRound(slug);
 
   if (!round) notFound();
 
