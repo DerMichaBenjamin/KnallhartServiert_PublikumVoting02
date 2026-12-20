@@ -5,6 +5,10 @@ import SpotifySidebar from '@/components/SpotifySidebar';
 import { formatDateTimeDE } from '@/lib/dateTime';
 import { getJuryAccessData, JURY_PLACES_COUNT } from '@/lib/juryVoting';
 
+import { keepOutOfSearch } from '@/lib/publicSeo';
+
+export const metadata = { ...keepOutOfSearch, referrer: 'no-referrer' as const };
+
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
