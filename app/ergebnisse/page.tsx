@@ -3,6 +3,10 @@ import { combineSongLine, getRoundResults, listPublicResultRounds, type Leaderbo
 import { formatDateTimeDE } from '@/lib/dateTime';
 import Link from 'next/link';
 
+import { publicPageSeo } from '@/lib/publicSeo';
+
+export const metadata = publicPageSeo('/ergebnisse', 'Release-Check: Ergebnisse und Rankings | Knallhart serviert', 'Die veröffentlichten Ergebnisse des Knallhart-serviert-Release-Checks: Publikums-Votings, Platzierungen und Punkte für neue Malle-Songs.');
+
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
